@@ -22,9 +22,10 @@ public sealed class GameTuning : ScriptableObject
     }
 
     [Header("Jogador")]
-    public float walkSpeed = 2.9f;
-    public float runSpeed = 4.8f;
-    public float crouchSpeed = 1.4f;
+    [Tooltip("Andar. 27/11: 2,9 e 4,8 pareciam jogo de ação; um passo humano calmo é 1,4 m/s e os jogos de terror em primeira pessoa andam perto de 2.")]
+    public float walkSpeed = 2.0f;
+    public float runSpeed = 3.7f;
+    public float crouchSpeed = 1.1f;
     public float wadeSpeed = 1.8f;
     public float swimSpeed = 2.1f;
     public float sprintSwimSpeed = 3.4f;
@@ -76,7 +77,10 @@ public sealed class GameTuning : ScriptableObject
     public float TorchInnerAngle => torchAngle * (22f / 60f);
 
     [Tooltip("Brilho do facho visível saindo da lente, no ar (poeira).")]
-    [Range(0f, 3f)] public float torchBeamAir = 0.12f;
+    [Range(0f, 3f)] public float torchBeamAir = 0.035f;
+
+    [Tooltip("Quanto a névoa da casa acende dentro do facho da lanterna (o cone branco no ar). 0 = só a luz na parede; 0,65 era um cone sólido.")]
+    [Range(0f, 1f)] public float torchFogBeam = 0.14f;
 
     [Tooltip("Brilho do facho visível saindo da lente, embaixo d'água (sujeira em suspensão).")]
     [Range(0f, 3f)] public float torchBeamWater = 0.45f;
@@ -119,23 +123,32 @@ public sealed class GameTuning : ScriptableObject
     [Range(1.5f, 6f)] public float climbOutSeconds = 3.2f;
 
     [Tooltip("Aceleração ao começar a andar (m/s por segundo). Menor = arrancada mais pesada.")]
-    [Range(2f, 40f)] public float walkAcceleration = 9f;
+    [Range(2f, 40f)] public float walkAcceleration = 5.5f;
 
     [Tooltip("Frenagem ao soltar as teclas (m/s por segundo). Menor = para mais devagar.")]
-    [Range(2f, 40f)] public float walkDeceleration = 12f;
+    [Range(2f, 40f)] public float walkDeceleration = 7.5f;
 
     [Header("Câmera em primeira pessoa (a câmera manda; o corpo só a segue, nunca o contrário)")]
     [Tooltip("Balanço vertical da câmera ao andar (metros no pico). 0 = câmera fixa na altura do olho. Parado, a câmera nunca se mexe.")]
-    [Range(0f, 0.05f)] public float viewBobAmplitude = 0.012f;
+    [Range(0f, 0.05f)] public float viewBobAmplitude = 0.018f;
 
     [Tooltip("Balanço lateral da câmera ao andar (metros no pico), metade da frequência do vertical.")]
-    [Range(0f, 0.03f)] public float viewBobSideAmplitude = 0.006f;
+    [Range(0f, 0.03f)] public float viewBobSideAmplitude = 0.009f;
 
     [Tooltip("Metros andados por ciclo completo do balanço (dois passos). Correndo o ciclo encurta sozinho pela velocidade.")]
     [Range(0.8f, 3f)] public float viewBobStride = 1.5f;
 
     [Tooltip("Quanto o balanço cresce correndo (multiplicador sobre a amplitude de andar).")]
     [Range(1f, 3f)] public float viewBobSprint = 1.6f;
+
+    [Tooltip("Graus que a vista inclina para o lado ao andar de lado (o peso do corpo indo junto). 0 = nada.")]
+    [Range(0f, 4f)] public float strafeRoll = 1.3f;
+
+    [Tooltip("Graus que a vista balança de um lado para o outro a cada passo.")]
+    [Range(0f, 2f)] public float viewBobRoll = 0.3f;
+
+    [Tooltip("Graus que a vista mergulha ao arrancar e ao frear (por m/s² de aceleração). 0 = nada.")]
+    [Range(0f, 0.6f)] public float startStopNod = 0.16f;
 
     [Header("Corpo do jogador")]
 
@@ -301,10 +314,19 @@ public sealed class GameTuning : ScriptableObject
     [Range(0f, 1f)] public float eggOpacity = 0.3f;
 
     [Tooltip("Fungo azul da Dayse: brilho próprio dos pontos claros da textura.")]
-    [Range(0f, 4f)] public float blueFungusGlow = 0.9f;
+    [Range(0f, 4f)] public float blueFungusGlow = 0.2f;
 
     [Tooltip("Fungo amarelo da Dayse: brilho próprio (ele é mais apagado que o azul).")]
-    [Range(0f, 4f)] public float yellowFungusGlow = 0.25f;
+    [Range(0f, 4f)] public float yellowFungusGlow = 0.14f;
+
+    [Tooltip("Fungos, seda e ninhos: quanto respiram e quanto as pústulas pulsam (multiplica o que cada material tem). 0 = parados.")]
+    [Range(0f, 3f)] public float livingMotion = 1f;
+
+    [Tooltip("Cortinas, juncos, capim e árvores: quanto balançam com o vento. 0 = parados.")]
+    [Range(0f, 3f)] public float windSway = 1f;
+
+    [Tooltip("Luz que o fungo de uma porta fechada joga nas paredes em volta (0 = nenhuma). Vale ao aplicar 'Vida: aplicar'.")]
+    [Range(0f, 3f)] public float growthSpill = 0.5f;
 
     [Tooltip("Juncos aquáticos da Dayse (poça do jardim): brilho do miolo amarelo dos botões.")]
     [Range(0f, 4f)] public float reedBudGlow = 1f;
@@ -397,6 +419,9 @@ public sealed class GameTuning : ScriptableObject
     [Range(1f, 6f)] public float chaseSpeed = 3.9f;
 
     [Header("Luminárias da casa (todas de uma vez)")]
+    [Tooltip("Fiação velha: de quantos em quantos segundos (em média) uma lâmpada perto do jogador falha por um instante. 0 = nunca.")]
+    [Range(0f, 60f)] public float lampFlutterEvery = 11f;
+
     [Tooltip("Multiplica o brilho da luz principal de todas as luminárias elétricas (1 = como foram montadas).")]
     [Range(0f, 6f)] public float lampBrightness = 3.5f;
 
@@ -646,6 +671,8 @@ public sealed class GameTuning : ScriptableObject
     }
 
     private static readonly int ItemGlowId = Shader.PropertyToID("_ItemGlowStrength");
+    private static readonly int LivingMotionId = Shader.PropertyToID("_LivingMotion");
+    private static readonly int LivingWindId = Shader.PropertyToID("_LivingWind");
     private static readonly int ItemGlowDistanceId = Shader.PropertyToID("_ItemGlowDistance");
 
     // Loaded before the first scene so the shader globals below are set even if nothing asked for it yet.
@@ -664,6 +691,8 @@ public sealed class GameTuning : ScriptableObject
     private void ApplyShaderGlobals()
     {
         Shader.SetGlobalFloat(ItemGlowId, itemGlow);
+        Shader.SetGlobalFloat(LivingMotionId, livingMotion);
+        Shader.SetGlobalFloat(LivingWindId, windSway);
         Shader.SetGlobalFloat(ItemGlowDistanceId, Mathf.Max(0.5f, itemGlowDistance));
     }
 

@@ -22,10 +22,10 @@ public sealed class TunedGrowths : MonoBehaviour
 
     [Tooltip("Colour of the blue fungus's light (the texture's bright spots are multiplied by it and by the tuned glow).")]
     [SerializeField]
-    private Color blueTint = new Color(0.35f, 0.75f, 1f);
+    private Color blueTint = new Color(0.42f, 0.66f, 0.82f);
 
     [SerializeField]
-    private Color yellowTint = new Color(0.9f, 1f, 0.35f);
+    private Color yellowTint = new Color(0.8f, 0.8f, 0.42f);
 
     [SerializeField]
     private Material[] reedBuds = new Material[0];

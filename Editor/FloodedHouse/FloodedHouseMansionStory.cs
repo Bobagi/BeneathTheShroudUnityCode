@@ -55,6 +55,8 @@ public static partial class FloodedHouseBuilder
         Garden(s, rig.controller.transform);
         // The doorways off the demo's path grown shut, the free doors shut (26/11).
         GrowthBarriers(s);
+        // Growths that breathe, cloth and plants that sway, the wiring, and the light's share (FloodedHouseLiving).
+        EditorApplication.delayCall += () => Debug.Log("[FloodedHouse] " + ApplyLiving());
 
         // ---------------- 1. dining room
         Recorder first = MakeRecorder("Recorder1", s, M(-8.05f, 0.781f, 2.55f), -20f, "gravacao_1", "story.rec1.title", "rec1",

@@ -19,6 +19,18 @@ public sealed class TunedLamp : MonoBehaviour
     // FillCulling: how much of a fill light the player sees (1 = all, eased to 0 before it is switched off).
     private float visibility = 1f;
 
+    // LampFlutter: the old wiring stuttering for a moment (1 = steady).
+    private float flutter = 1f;
+
+    public void SetFlutter(float level)
+    {
+        if (flutter != level)
+        {
+            flutter = level;
+            Apply();
+        }
+    }
+
     public bool IsBounce => bounce;
 
     // What the house's supply gives the fittings (PowerGrid: 1 on the mains, about a third on the emergency
@@ -70,7 +82,7 @@ public sealed class TunedLamp : MonoBehaviour
     {
         GameTuning tuning = GameTuning.Instance;
         Light lamp = GetComponent<Light>();
-        float intensity = baseIntensity * tuning.lampBrightness * GridLevel * (bounce ? tuning.lampBounce * visibility : 1f);
+        float intensity = baseIntensity * tuning.lampBrightness * GridLevel * flutter * (bounce ? tuning.lampBounce * visibility : 1f);
         lamp.range = baseRange * tuning.lampRange;
         FlickerLight flicker = GetComponent<FlickerLight>();
         if (flicker != null && Application.isPlaying)

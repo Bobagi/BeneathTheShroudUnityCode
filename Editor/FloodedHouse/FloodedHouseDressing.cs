@@ -123,9 +123,9 @@ public static partial class FloodedHouseBuilder
         // "Hollywood darkness": dark-feeling but navigable. Split toning and the cool white balance
         // pull the image down, so exposure sits higher than the raw values would suggest.
         grade.postExposure.Override(0.65f);
-        grade.contrast.Override(24f);
+        grade.contrast.Override(HouseContrast);
         // 11/10: -22 and the cold balance left every room one teal tone and buried the aged textures; less of both.
-        grade.saturation.Override(-14f);
+        grade.saturation.Override(HouseSaturation);
         ShadowsMidtonesHighlights split = BattlefieldGet<ShadowsMidtonesHighlights>(house);
         split.shadows.Override(new Vector4(0.86f, 0.98f, 1.1f, -0.06f));
         split.highlights.Override(new Vector4(1.1f, 1.02f, 0.9f, 0.04f));

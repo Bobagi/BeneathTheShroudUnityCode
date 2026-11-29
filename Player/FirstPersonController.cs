@@ -268,9 +268,31 @@ public sealed class FirstPersonController : MonoBehaviour
         bool onLand = CurrentMode == Mode.Walking || CurrentMode == Mode.Wading;
         float bow = onLand ? Mathf.Sin(Mathf.Clamp(pitch, 0f, 90f) * Mathf.Deg2Rad) : 0f;
         eye.y -= tuning.lookDownEyeDrop * bow;
+        ViewWeight(tuning, onLand);
         eye.z = Mathf.Lerp(eye.z, onLand ? tuning.eyeForward + tuning.lookDownEyeForward * bow : 0f, blend);
         cameraPivot.localPosition = eye;
     }
+
+    // The weight of a body in the view (27/11, Gustavo: "a movimentação do personagem não lembra um jogo de terror"):
+    // the head leans a little into a sideways step, rocks from foot to foot with the bob, and dips as the body starts
+    // and stops. All of it from the speed actually reached, so standing still the view is dead still (22/10).
+    private void ViewWeight(GameTuning tuning, bool onLand)
+    {
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+        Vector3 local = onLand && body.enabled ? transform.InverseTransformDirection(body.velocity) : Vector3.zero;
+        float forwardAcceleration = (local.z - lastForwardSpeed) / dt;
+        lastForwardSpeed = local.z;
+        float roll = -local.x / Mathf.Max(0.5f, tuning.walkSpeed) * tuning.strafeRoll
+            + Mathf.Sin(bobPhase * Mathf.PI * 2f) * tuning.viewBobRoll * bobWeight;
+        float nod = Mathf.Clamp(forwardAcceleration * tuning.startStopNod, -1.5f, 1.5f);
+        float blend = 1f - Mathf.Exp(-7f * dt);
+        feelRoll = Mathf.Lerp(feelRoll, roll, blend);
+        feelPitch = Mathf.Lerp(feelPitch, nod, blend);
+    }
+
+    private float feelRoll;
+    private float feelPitch;
+    private float lastForwardSpeed;
 
     // The camera's step bob on land: a figure of eight (two vertical dips per sideways sway) advanced by the metres
     // actually walked (GameTuning viewBobStride), faded in with the speed so it never moves when standing. Nothing of
@@ -362,7 +384,7 @@ public sealed class FirstPersonController : MonoBehaviour
             pitch = Mathf.Clamp(pitch, LookConeCentrePitch - LookConePitch, LookConeCentrePitch + LookConePitch);
         }
 
-        cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        cameraPivot.localRotation = Quaternion.Euler(pitch + feelPitch, 0f, feelRoll);
     }
 
     // The view's pitch right now (degrees, down positive), for scripted moments that set a cone round it.

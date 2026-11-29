@@ -24,6 +24,9 @@ public sealed class TorchBeam : MonoBehaviour
     private float builtLength = -1f;
     private float builtTan = -1f;
     private float strength;
+    private VolumetricAdditionalLight fogBeam;
+    private float waterFogBeam;
+    private float appliedFogBeam = -1f;
 
     private void Awake()
     {
@@ -68,6 +71,21 @@ public sealed class TorchBeam : MonoBehaviour
         }
 
         bool underwater = WaterVolume.IsUnderwater(transform.position);
+        // The cone the volumetric fog draws from this light: in the air of the house it was a solid white wedge from
+        // the corner of the screen (27/11); the water keeps the builder's value.
+        if (fogBeam == null && appliedFogBeam < 0f)
+        {
+            fogBeam = GetComponent<VolumetricAdditionalLight>();
+            waterFogBeam = fogBeam != null ? fogBeam.Scattering : 0f;
+        }
+
+        float fogTarget = underwater ? waterFogBeam : tuning.torchFogBeam;
+        if (fogBeam != null && !Mathf.Approximately(fogTarget, appliedFogBeam))
+        {
+            fogBeam.Scattering = fogTarget;
+            appliedFogBeam = fogTarget;
+        }
+
         float target = (underwater ? tuning.torchBeamWater : tuning.torchBeamAir) * source.intensity / Mathf.Max(0.01f, tuning.torchIntensity);
         strength = Mathf.MoveTowards(strength, target, Time.deltaTime * 3f);
         block.SetColor(ColorId, source.color);
